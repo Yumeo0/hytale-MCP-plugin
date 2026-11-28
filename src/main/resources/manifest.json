@@ -1,7 +1,7 @@
 {
   "Group": "Top-Games",
   "Name": "MCP",
-  "Version": "0.2.0",
+  "Version": "0.3.0",
   "Description": "Model Context Protocol (MCP) plugin for Hytale servers - Connect AI assistants like Claude, ChatGPT, Gemini",
   "Authors": [
     {
@@ -11,6 +11,6 @@
   "Main": "com.top_serveurs.hytale.plugins.mcp.McpPlugin",
   "ServerVersion": "*",
   "Dependencies": {
-    "Nitrado:WebServer": "1.0.0"
+    "Nitrado:WebServer": "*"
   }
 }

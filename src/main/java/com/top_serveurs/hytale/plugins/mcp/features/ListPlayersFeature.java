@@ -44,7 +44,7 @@ public class ListPlayersFeature implements McpFeature {
     @Override
     public McpToolResponse execute(McpToolCall call, McpAuthManager.AuthLevel authLevel) {
         try {
-            List<PlayerRef> players = Universe.get().getPlayers();
+            java.util.Collection<PlayerRef> players = Universe.get().getPlayers();
             JsonArray playerArray = new JsonArray();
 
             for (PlayerRef player : players) {

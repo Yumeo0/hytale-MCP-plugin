@@ -63,16 +63,16 @@ public class GetPlayerPositionFeature implements McpFeature {
             }
 
             com.hypixel.hytale.math.vector.Transform transform = player.getTransform();
-            com.hypixel.hytale.math.vector.Vector3d pos = transform.getPosition();
-            com.hypixel.hytale.math.vector.Vector3f rotation = transform.getRotation();
+            org.joml.Vector3d pos = transform.getPosition();
+            com.hypixel.hytale.math.vector.Rotation3f rotation = transform.getRotation();
 
             JsonObject position = new JsonObject();
-            position.addProperty("x", pos.getX());
-            position.addProperty("y", pos.getY());
-            position.addProperty("z", pos.getZ());
+            position.addProperty("x", pos.x);
+            position.addProperty("y", pos.y);
+            position.addProperty("z", pos.z);
             position.addProperty("worldUuid", player.getWorldUuid().toString());
-            position.addProperty("yaw", rotation.getY());
-            position.addProperty("pitch", rotation.getX());
+            position.addProperty("yaw", rotation.yaw());
+            position.addProperty("pitch", rotation.pitch());
 
             JsonObject response = new JsonObject();
             response.addProperty("name", player.getUsername());
@@ -87,7 +87,7 @@ public class GetPlayerPositionFeature implements McpFeature {
     }
 
     private PlayerRef findPlayer(String identifier) {
-        List<PlayerRef> players = Universe.get().getPlayers();
+        java.util.Collection<PlayerRef> players = Universe.get().getPlayers();
         
         try {
             UUID uuid = UUID.fromString(identifier);

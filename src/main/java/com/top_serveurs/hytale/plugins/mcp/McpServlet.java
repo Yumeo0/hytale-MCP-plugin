@@ -1,5 +1,6 @@
 package com.top_serveurs.hytale.plugins.mcp;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.top_serveurs.hytale.plugins.mcp.auth.McpAuthManager;
@@ -29,7 +30,11 @@ public class McpServlet extends HttpServlet {
     private final McpConfig config;
     private final McpAuthManager authManager;
     private final FeatureRegistry featureRegistry;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    // Newer MCP clients send capability fields this SDK version does not model yet
+    // (for example capabilities.elicitation.form.applyDefaults), so stay tolerant of
+    // unknown properties instead of failing the initialize request.
+    private final ObjectMapper objectMapper = new ObjectMapper()
+        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     private HttpServletSseServerTransportProvider sseProvider;
     private HttpServletStreamableServerTransportProvider streamableProvider;

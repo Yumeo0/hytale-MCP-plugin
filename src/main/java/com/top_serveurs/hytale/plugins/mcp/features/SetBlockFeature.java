@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.top_serveurs.hytale.plugins.mcp.auth.McpAuthManager;
+import com.top_serveurs.hytale.plugins.mcp.util.WorldAccess;
 import com.top_serveurs.hytale.plugins.mcp.auth.McpAuthManager.AuthLevel;
 import com.top_serveurs.hytale.plugins.mcp.config.McpConfig;
 import com.top_serveurs.hytale.plugins.mcp.models.McpTool;
@@ -75,7 +76,7 @@ public class SetBlockFeature implements McpFeature {
         }
 
         BlockType blockType = BlockType.getAssetMap().getAsset(blockTypeStr);
-        if (blockType == null || blockType == BlockType.EMPTY) {
+        if (blockType == null) {
             return McpToolResponse.error("Unknown block type: " + blockTypeStr);
         }
 
@@ -99,13 +100,10 @@ public class SetBlockFeature implements McpFeature {
                         "[SET_BLOCK] Using WORLD API at (" + x + "," + y + "," + z + ")"
                 );
 
-                world.setBlock(
-                        x,
-                        y,
-                        z,
-                        blockType.getId(),
-                        0
-                );
+                if (!WorldAccess.setBlock(world, x, y, z, blockType)) {
+                    future.complete(McpToolResponse.error("Block placement failed (chunk not loaded?)"));
+                    return;
+                }
 
                 JsonObject json = new JsonObject();
                 json.addProperty("x", x);

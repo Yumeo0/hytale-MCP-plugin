@@ -14,6 +14,7 @@ import com.top_serveurs.hytale.plugins.mcp.config.McpConfig;
 import com.top_serveurs.hytale.plugins.mcp.models.McpTool;
 import com.top_serveurs.hytale.plugins.mcp.models.McpToolCall;
 import com.top_serveurs.hytale.plugins.mcp.models.McpToolResponse;
+import com.top_serveurs.hytale.plugins.mcp.util.WorldAccess;
 
 import java.util.List;
 import java.util.UUID;
@@ -149,7 +150,9 @@ public class SetBlocksBatchFeature implements McpFeature {
                     }
 
                     try {
-                        world.setBlock(x, y, z, blockType.getId(), 0);
+                        if (!WorldAccess.setBlock(world, x, y, z, blockType)) {
+                            throw new IllegalStateException("Block placement failed (chunk not loaded?)");
+                        }
                         successCount++;
 
                         JsonObject result = new JsonObject();

@@ -6,7 +6,7 @@
 
     <groupId>com.top_serveurs.hytale.plugins.mcp</groupId>
     <artifactId>hytale-mcp</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <packaging>jar</packaging>
 
     <name>MCP</name>
@@ -129,6 +129,9 @@
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
                                         <exclude>com/hypixel/hytale/**</exclude>
+                                        <exclude>net/nitrado/**</exclude>
+                                        <exclude>org/eclipse/**</exclude>
+                                        <exclude>jakarta/**</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

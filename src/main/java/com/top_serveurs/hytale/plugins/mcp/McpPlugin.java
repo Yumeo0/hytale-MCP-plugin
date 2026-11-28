@@ -92,6 +92,9 @@ public class McpPlugin extends JavaPlugin {
         featureRegistry.registerFeature(new GetServerInfoFeature(logger, config, getIdentifier()));
         featureRegistry.registerFeature(new SendChatMessageFeature(logger));
         featureRegistry.registerFeature(new GetLogsFeature(logger));
+        featureRegistry.registerFeature(new GetBlockFeature(logger));
+        featureRegistry.registerFeature(new SetFluidFeature(logger));
+        featureRegistry.registerFeature(new RestartServerFeature(logger));
 
         logger.atInfo().log("Registered " + featureRegistry.toString() + " features");
     }

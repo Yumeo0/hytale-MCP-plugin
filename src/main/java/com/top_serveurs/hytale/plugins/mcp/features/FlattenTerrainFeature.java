@@ -12,6 +12,7 @@ import com.top_serveurs.hytale.plugins.mcp.config.McpConfig;
 import com.top_serveurs.hytale.plugins.mcp.models.McpTool;
 import com.top_serveurs.hytale.plugins.mcp.models.McpToolCall;
 import com.top_serveurs.hytale.plugins.mcp.models.McpToolResponse;
+import com.top_serveurs.hytale.plugins.mcp.util.WorldAccess;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -138,17 +139,17 @@ public class FlattenTerrainFeature implements McpFeature {
                         for (int z = minZ; z <= maxZ; z++) {
                             // Fill below targetY with fill block
                             for (int y = 0; y < targetY; y++) {
-                                world.setBlock(x, y, z, fillBlock.getId(), 0);
+                                WorldAccess.setBlock(world, x, y, z, fillBlock);
                                 blocksPlaced++;
                             }
 
                             // Place surface block at targetY
-                            world.setBlock(x, targetY, z, fillBlock.getId(), 0);
+                            WorldAccess.setBlock(world, x, targetY, z, fillBlock);
                             blocksPlaced++;
 
                             // Clear above with air
                             for (int y = targetY + 1; y <= finalMaxHeight; y++) {
-                                world.setBlock(x, y, z, BlockType.EMPTY.getId(), 0);
+                                WorldAccess.setBlock(world, x, y, z, BlockType.EMPTY);
                                 blocksCleared++;
                             }
                         }
