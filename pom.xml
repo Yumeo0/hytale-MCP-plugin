@@ -17,6 +17,8 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <maven.compiler.release>25</maven.compiler.release>
+        <hytale.server.jar>${project.basedir}/lib/HytaleServer.jar</hytale.server.jar>
+        <nitrado.webserver.jar>${project.basedir}/lib/nitrado-webserver-1.0.0.jar</nitrado.webserver.jar>
     </properties>
 
     <dependencyManagement>
@@ -37,14 +39,14 @@
             <artifactId>hytale-server</artifactId>
             <version>1.0.0</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/lib/HytaleServer.jar</systemPath>
+            <systemPath>${hytale.server.jar}</systemPath>
         </dependency>
         <dependency>
             <groupId>net.nitrado.hytale.plugins</groupId>
             <artifactId>nitrado-webserver</artifactId>
             <version>1.0.0</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/lib/nitrado-webserver-1.0.0.jar</systemPath>
+            <systemPath>${nitrado.webserver.jar}</systemPath>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>

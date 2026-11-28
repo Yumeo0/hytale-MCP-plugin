@@ -24,6 +24,7 @@ public class McpPlugin extends JavaPlugin {
     private McpAuthManager authManager;
     private FeatureRegistry featureRegistry;
     private McpServlet mcpServlet;
+    private NpcTraceState npcTrace;
 
     public McpPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -47,6 +48,9 @@ public class McpPlugin extends JavaPlugin {
         logger.atInfo().log("Shutting down MCP plugin...");
         if (mcpServlet != null) {
             mcpServlet.shutdown();
+        }
+        if (npcTrace != null) {
+            npcTrace.stop();
         }
         if (webServerPlugin != null) {
             try {
@@ -77,6 +81,7 @@ public class McpPlugin extends JavaPlugin {
 
     private void registerFeatures() {
         featureRegistry = new FeatureRegistry(logger);
+        npcTrace = new NpcTraceState(getDataFolder().toPath().resolve("traces"), logger);
 
         featureRegistry.registerFeature(new ListPlayersFeature(logger));
         featureRegistry.registerFeature(new GetPlayerPositionFeature(logger));
@@ -93,6 +98,29 @@ public class McpPlugin extends JavaPlugin {
         featureRegistry.registerFeature(new SendChatMessageFeature(logger));
         featureRegistry.registerFeature(new GetLogsFeature(logger));
         featureRegistry.registerFeature(new GetBlockFeature(logger));
+        featureRegistry.registerFeature(new ScanRegionFeature(logger, config));
+        featureRegistry.registerFeature(new ReplaceBlocksInRegionFeature(logger, config));
+        featureRegistry.registerFeature(new GetHeightmapFeature(logger, config));
+        featureRegistry.registerFeature(new BreakBlockFeature(logger));
+        featureRegistry.registerFeature(new BreakBlocksBatchFeature(logger, config));
+        featureRegistry.registerFeature(new AddWaypointFeature(logger));
+        featureRegistry.registerFeature(new RemoveWaypointFeature(logger));
+        featureRegistry.registerFeature(new ListWaypointsFeature(logger));
+        featureRegistry.registerFeature(new VerifyPlacementFeature(logger, config));
+        featureRegistry.registerFeature(new GenerateRoadCorridorFeature(logger, config));
+        featureRegistry.registerFeature(new ListNpcRolesFeature(logger));
+        featureRegistry.registerFeature(new ListModelsFeature(logger));
+        featureRegistry.registerFeature(new SpawnNpcFeature(logger));
+        featureRegistry.registerFeature(new DespawnNpcFeature(logger));
+        featureRegistry.registerFeature(new SetNpcPathFeature(logger));
+        featureRegistry.registerFeature(new GetNpcPositionFeature(logger));
+        featureRegistry.registerFeature(new SetNpcFlagFeature(logger));
+        featureRegistry.registerFeature(new StartNpcTraceFeature(logger, npcTrace));
+        featureRegistry.registerFeature(new StopNpcTraceFeature(npcTrace));
+        featureRegistry.registerFeature(new ListItemsFeature(logger));
+        featureRegistry.registerFeature(new GenerateShapeFeature(config));
+        featureRegistry.registerFeature(new GenerateLatticeColumnFeature(logger, config));
+        featureRegistry.registerFeature(new GenerateStaircaseFeature(logger, config));
         featureRegistry.registerFeature(new SetFluidFeature(logger));
         featureRegistry.registerFeature(new RestartServerFeature(logger));
 

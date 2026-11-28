@@ -20,7 +20,21 @@
       "getBlockTypes": false,
       "listBlocks": false,
       "getWorldInfo": false,
-      "getServerInfo": false
+      "getServerInfo": false,
+      "getBlock": false,
+      "breakBlock": false,
+      "scanRegion": false,
+      "getHeightmap": false,
+      "replaceBlocksInRegion": false,
+      "addWaypoint": false,
+      "listWaypoints": false,
+      "removeWaypoint": false,
+      "listItems": false,
+      "listModels": false,
+      "listNpcRoles": false,
+      "spawnNpc": false,
+      "getNpcPosition": false,
+      "npcTrace": false
     },
     "admins": {
       "listPlayers": true,
@@ -33,8 +47,25 @@
       "getBlockTypes": true,
       "listBlocks": true,
       "getWorldInfo": true,
-      "getServerInfo": true
+      "getServerInfo": true,
+      "getBlock": true,
+      "breakBlock": true,
+      "scanRegion": true,
+      "getHeightmap": true,
+      "replaceBlocksInRegion": true,
+      "addWaypoint": true,
+      "listWaypoints": true,
+      "removeWaypoint": true,
+      "listItems": true,
+      "listModels": true,
+      "listNpcRoles": true,
+      "spawnNpc": true,
+      "getNpcPosition": true,
+      "npcTrace": true
     },
-    "maxBlocksBatch": 1000
+    "maxBlocksBatch": 1000,
+    "maxScanVolume": 32768,
+    "maxHeightmapSamples": 10000,
+    "maxReplaceVolume": 500000
   }
 }

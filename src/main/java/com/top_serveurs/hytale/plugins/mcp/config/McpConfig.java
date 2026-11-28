@@ -141,6 +141,9 @@ public class McpConfig {
         private FeaturePermissions players = new FeaturePermissions();
         private FeaturePermissions admins = new FeaturePermissions();
         private int maxBlocksBatch = 1000;
+        private int maxScanVolume = 32768;
+        private int maxHeightmapSamples = 10000;
+        private int maxReplaceVolume = 500000;
 
         public FeaturePermissions getPlayers() {
             return players;
@@ -165,6 +168,30 @@ public class McpConfig {
         public void setMaxBlocksBatch(int maxBlocksBatch) {
             this.maxBlocksBatch = maxBlocksBatch;
         }
+
+        public int getMaxScanVolume() {
+            return maxScanVolume;
+        }
+
+        public void setMaxScanVolume(int maxScanVolume) {
+            this.maxScanVolume = maxScanVolume;
+        }
+
+        public int getMaxHeightmapSamples() {
+            return maxHeightmapSamples;
+        }
+
+        public void setMaxHeightmapSamples(int maxHeightmapSamples) {
+            this.maxHeightmapSamples = maxHeightmapSamples;
+        }
+
+        public int getMaxReplaceVolume() {
+            return maxReplaceVolume;
+        }
+
+        public void setMaxReplaceVolume(int maxReplaceVolume) {
+            this.maxReplaceVolume = maxReplaceVolume;
+        }
     }
 
     public static class FeaturePermissions {
@@ -179,6 +206,20 @@ public class McpConfig {
         private boolean getWorldInfo = false;
         private boolean getServerInfo = false;
         private boolean listBlocks = false;
+        private Boolean getBlock;
+        private boolean breakBlock = false;
+        private boolean scanRegion = false;
+        private boolean getHeightmap = false;
+        private boolean addWaypoint = false;
+        private boolean removeWaypoint = false;
+        private boolean listWaypoints = false;
+        private boolean listNpcRoles = false;
+        private boolean spawnNpc = false;
+        private boolean listModels = false;
+        private boolean getNpcPosition = false;
+        private boolean npcTrace = false;
+        private boolean listItems = false;
+        private boolean replaceBlocksInRegion = false;
 
         public boolean canListPlayers() {
             return listPlayers;
@@ -266,6 +307,118 @@ public class McpConfig {
 
         public void setListBlocks(boolean listBlocks) {
             this.listBlocks = listBlocks;
+        }
+
+        public boolean canGetBlock() {
+            return getBlock == null ? getWorldInfo : getBlock;
+        }
+
+        public void setGetBlock(boolean getBlock) {
+            this.getBlock = getBlock;
+        }
+
+        public boolean canBreakBlock() {
+            return breakBlock;
+        }
+
+        public void setBreakBlock(boolean breakBlock) {
+            this.breakBlock = breakBlock;
+        }
+
+        public boolean canScanRegion() {
+            return scanRegion;
+        }
+
+        public void setScanRegion(boolean scanRegion) {
+            this.scanRegion = scanRegion;
+        }
+
+        public boolean canGetHeightmap() {
+            return getHeightmap;
+        }
+
+        public void setGetHeightmap(boolean getHeightmap) {
+            this.getHeightmap = getHeightmap;
+        }
+
+        public boolean canAddWaypoint() {
+            return addWaypoint;
+        }
+
+        public void setAddWaypoint(boolean addWaypoint) {
+            this.addWaypoint = addWaypoint;
+        }
+
+        public boolean canRemoveWaypoint() {
+            return removeWaypoint;
+        }
+
+        public void setRemoveWaypoint(boolean removeWaypoint) {
+            this.removeWaypoint = removeWaypoint;
+        }
+
+        public boolean canListWaypoints() {
+            return listWaypoints;
+        }
+
+        public void setListWaypoints(boolean listWaypoints) {
+            this.listWaypoints = listWaypoints;
+        }
+
+        public boolean canListNpcRoles() {
+            return listNpcRoles;
+        }
+
+        public void setListNpcRoles(boolean listNpcRoles) {
+            this.listNpcRoles = listNpcRoles;
+        }
+
+        public boolean canSpawnNpc() {
+            return spawnNpc;
+        }
+
+        public void setSpawnNpc(boolean spawnNpc) {
+            this.spawnNpc = spawnNpc;
+        }
+
+        public boolean canListModels() {
+            return listModels;
+        }
+
+        public void setListModels(boolean listModels) {
+            this.listModels = listModels;
+        }
+
+        public boolean canGetNpcPosition() {
+            return getNpcPosition;
+        }
+
+        public void setGetNpcPosition(boolean getNpcPosition) {
+            this.getNpcPosition = getNpcPosition;
+        }
+
+        public boolean canNpcTrace() {
+            return npcTrace;
+        }
+
+        public void setNpcTrace(boolean npcTrace) {
+            this.npcTrace = npcTrace;
+        }
+
+        public boolean canListItems() {
+            return listItems;
+        }
+
+        public void setListItems(boolean listItems) {
+            this.listItems = listItems;
+        }
+
+        public boolean canReplaceBlocksInRegion() {
+            return replaceBlocksInRegion;
+        }
+
+        public void setReplaceBlocksInRegion(boolean replaceBlocksInRegion) {
+            this.replaceBlocksInRegion = replaceBlocksInRegion;
         }
     }
 }

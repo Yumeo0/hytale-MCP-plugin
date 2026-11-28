@@ -9,7 +9,7 @@
     }
   ],
   "Main": "com.top_serveurs.hytale.plugins.mcp.McpPlugin",
-  "ServerVersion": "*",
+  "ServerVersion": "0.8.0-pre.7",
   "Dependencies": {
     "Nitrado:WebServer": "*"
   }

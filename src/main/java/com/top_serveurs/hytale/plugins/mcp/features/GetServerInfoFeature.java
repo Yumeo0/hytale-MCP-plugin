@@ -5,11 +5,14 @@ import com.google.gson.JsonObject;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.common.plugin.PluginIdentifier;
+import com.hypixel.hytale.common.util.java.ManifestUtil;
 import com.top_serveurs.hytale.plugins.mcp.auth.McpAuthManager;
 import com.top_serveurs.hytale.plugins.mcp.config.McpConfig;
 import com.top_serveurs.hytale.plugins.mcp.models.McpTool;
 import com.top_serveurs.hytale.plugins.mcp.models.McpToolCall;
 import com.top_serveurs.hytale.plugins.mcp.models.McpToolResponse;
+
+import java.util.concurrent.TimeUnit;
 
 public class GetServerInfoFeature implements McpFeature {
     private static final Gson GSON = new Gson();
@@ -46,6 +49,9 @@ public class GetServerInfoFeature implements McpFeature {
             JsonObject response = new JsonObject();
             response.addProperty("name", pluginId.getName());
             response.addProperty("version", "1.0.0");
+            response.addProperty("hytaleVersion", ManifestUtil.getImplementationVersion());
+            response.addProperty("hytalePatchline", ManifestUtil.getPatchline());
+            response.addProperty("hytaleRevision", ManifestUtil.getImplementationRevisionId());
             response.addProperty("uptime", getUptime());
             response.addProperty("tps", getTps());
 
@@ -68,20 +74,11 @@ public class GetServerInfoFeature implements McpFeature {
     }
 
     private String getUptime() {
-        long uptimeMs = System.currentTimeMillis() - getStartTime();
-        long seconds = uptimeMs / 1000;
+        long seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - HytaleServer.get().getBootStart());
         long minutes = seconds / 60;
         long hours = minutes / 60;
         long days = hours / 24;
         return String.format("%d days, %d hours, %d minutes", days, hours % 24, minutes % 60);
-    }
-
-    private long getStartTime() {
-        try {
-            return HytaleServer.get().getBootStart();
-        } catch (Exception e) {
-            return System.currentTimeMillis();
-        }
     }
 
     private double getTps() {

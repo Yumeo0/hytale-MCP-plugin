@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.Rotation;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.top_serveurs.hytale.plugins.mcp.auth.McpAuthManager;
@@ -52,7 +53,8 @@ public class SetBlocksBatchFeature implements McpFeature {
                 "x", McpToolSchema.integerProperty("X coordinate"),
                 "y", McpToolSchema.integerProperty("Y coordinate"),
                 "z", McpToolSchema.integerProperty("Z coordinate"),
-                "blockType", McpToolSchema.stringProperty("Block type identifier")
+                "blockType", McpToolSchema.stringProperty("Block type identifier"),
+                "rotation", McpToolSchema.stringProperty("Optional yaw: None, Ninety, OneEighty, or TwoSeventy")
             ),
             java.util.List.of("x", "y", "z", "blockType"),
             "Block placement description"
@@ -120,6 +122,7 @@ public class SetBlocksBatchFeature implements McpFeature {
             return McpToolResponse.error("World not found: " + worldUuidStr);
         }
 
+        WorldAccess.loadBlockPositions(world, blocks, false).join();
         CompletableFuture<McpToolResponse> future = new CompletableFuture<>();
 
         world.execute(() -> {
@@ -135,6 +138,9 @@ public class SetBlocksBatchFeature implements McpFeature {
                     int y = blockData.get("y").getAsInt();
                     int z = blockData.get("z").getAsInt();
                     String blockTypeStr = blockData.get("blockType").getAsString();
+                    String rotationValue = blockData.has("rotation") && !blockData.get("rotation").isJsonNull()
+                        ? blockData.get("rotation").getAsString() : null;
+                    Rotation rotation = SetBlockFeature.parseRotation(rotationValue);
 
                     BlockType blockType = BlockType.getAssetMap().getAsset(blockTypeStr);
                     if (blockType == null || blockType == BlockType.EMPTY) {
@@ -150,8 +156,11 @@ public class SetBlocksBatchFeature implements McpFeature {
                     }
 
                     try {
-                        if (!WorldAccess.setBlock(world, x, y, z, blockType)) {
-                            throw new IllegalStateException("Block placement failed (chunk not loaded?)");
+                        if (rotation == null) {
+                            throw new IllegalArgumentException("Invalid rotation: " + rotationValue);
+                        }
+                        if (!WorldAccess.setBlock(world, x, y, z, blockType, rotation)) {
+                            throw new IllegalStateException("Block placement failed");
                         }
                         successCount++;
 
@@ -160,6 +169,7 @@ public class SetBlocksBatchFeature implements McpFeature {
                         result.addProperty("y", y);
                         result.addProperty("z", z);
                         result.addProperty("blockType", blockTypeStr);
+                        result.addProperty("rotation", rotation.name());
                         result.addProperty("status", "success");
                         results.add(result);
                     } catch (Exception e) {

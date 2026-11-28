@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.Rotation;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.top_serveurs.hytale.plugins.mcp.auth.McpAuthManager;
@@ -35,7 +36,7 @@ public class SetBlockFeature implements McpFeature {
     public McpTool getToolDefinition() {
         return new McpTool(
                 "set_block",
-                "Sets a block at specified world coordinates. ",
+                "Sets a block at world coordinates with optional yaw rotation.",
                 "function"
         );
     }
@@ -48,6 +49,7 @@ public class SetBlockFeature implements McpFeature {
                 "y", McpToolSchema.integerProperty("Y coordinate"),
                 "z", McpToolSchema.integerProperty("Z coordinate"),
                 "blockType", McpToolSchema.stringProperty("Block type identifier"),
+                "rotation", McpToolSchema.stringProperty("Optional yaw: None, Ninety, OneEighty, or TwoSeventy"),
                 "world", McpToolSchema.stringProperty("World UUID")
             ),
             java.util.List.of("x", "y", "z", "blockType", "world")
@@ -62,6 +64,10 @@ public class SetBlockFeature implements McpFeature {
         int z = getArgumentAsInt(call, "z");
         String blockTypeStr = getArgumentAsString(call, "blockType");
         String worldUuidStr = getArgumentAsString(call, "world");
+        Rotation rotation = parseRotation(getArgumentAsString(call, "rotation"));
+        if (rotation == null) {
+            return McpToolResponse.error("Invalid rotation. Use None, Ninety, OneEighty, or TwoSeventy.");
+        }
 
         if (x == Integer.MIN_VALUE || y == Integer.MIN_VALUE || z == Integer.MIN_VALUE) {
             return McpToolResponse.error("x, y and z are required integers");
@@ -92,6 +98,9 @@ public class SetBlockFeature implements McpFeature {
             return McpToolResponse.error("World not found: " + worldUuidStr);
         }
 
+        if (!WorldAccess.ensureLoaded(world, x, y, z).join()) {
+            return McpToolResponse.error("Block section is unavailable");
+        }
         CompletableFuture<McpToolResponse> future = new CompletableFuture<>();
 
         world.execute(() -> {
@@ -100,8 +109,8 @@ public class SetBlockFeature implements McpFeature {
                         "[SET_BLOCK] Using WORLD API at (" + x + "," + y + "," + z + ")"
                 );
 
-                if (!WorldAccess.setBlock(world, x, y, z, blockType)) {
-                    future.complete(McpToolResponse.error("Block placement failed (chunk not loaded?)"));
+                if (!WorldAccess.setBlock(world, x, y, z, blockType, rotation)) {
+                    future.complete(McpToolResponse.error("Block placement failed"));
                     return;
                 }
 
@@ -110,6 +119,7 @@ public class SetBlockFeature implements McpFeature {
                 json.addProperty("y", y);
                 json.addProperty("z", z);
                 json.addProperty("blockType", blockTypeStr);
+                json.addProperty("rotation", rotation.name());
 
                 future.complete(McpToolResponse.success(GSON.toJson(json)));
 
@@ -141,6 +151,17 @@ public class SetBlockFeature implements McpFeature {
             return Integer.parseInt(value.toString());
         } catch (Exception e) {
             return Integer.MIN_VALUE;
+        }
+    }
+
+    static Rotation parseRotation(String value) {
+        if (value == null || value.isEmpty()) {
+            return Rotation.None;
+        }
+        try {
+            return Rotation.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 

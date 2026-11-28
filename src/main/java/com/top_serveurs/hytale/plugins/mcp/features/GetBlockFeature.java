@@ -83,13 +83,21 @@ public class GetBlockFeature implements McpFeature {
                 json.addProperty("y", y);
                 json.addProperty("z", z);
                 json.addProperty("loaded", block != null);
+                json.addProperty("hasFluid", fluid != null && fluid.fluidNumericId() != 0);
                 if (block != null) {
+                    json.addProperty("air", block.blockNumericId() == 0);
+                    if (block.blockNumericId() != 0) {
+                        json.addProperty("blockType", block.blockId());
+                    }
                     json.addProperty("blockId", block.blockId());
                     json.addProperty("blockNumericId", block.blockNumericId());
                     json.addProperty("rotationIndex", block.rotationIndex());
                 }
                 if (fluid != null) {
                     json.addProperty("fluidId", fluid.fluidId());
+                    if (fluid.fluidNumericId() != 0) {
+                        json.addProperty("fluidType", fluid.fluidId());
+                    }
                     json.addProperty("fluidNumericId", fluid.fluidNumericId());
                     json.addProperty("fluidLevel", fluid.level());
                 }
@@ -107,10 +115,10 @@ public class GetBlockFeature implements McpFeature {
     @Override
     public boolean hasPermission(McpAuthManager.AuthLevel authLevel, McpConfig config) {
         if (authLevel == McpAuthManager.AuthLevel.ADMIN) {
-            return config.getFeatures().getAdmins().canGetWorldInfo();
+            return config.getFeatures().getAdmins().canGetBlock();
         }
         if (authLevel == McpAuthManager.AuthLevel.PLAYER) {
-            return config.getFeatures().getPlayers().canGetWorldInfo();
+            return config.getFeatures().getPlayers().canGetBlock();
         }
         return false;
     }

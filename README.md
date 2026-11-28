@@ -71,14 +71,15 @@ Whether you're a server administrator, builder, or developer, Hytale MCP provide
 
 ## Requirements
 
+- Hytale **0.8.0-pre.7** and Java 25
 - [Nitrado WebServer plugin](https://github.com/nitrado/hytale-plugin-webserver)
 
 ## Installation
 
 ### Quick Start
 
-1. **Download** the latest `MCP-1.*.*.jar` from the [releases page](https://github.com/Metrakit/hytale-MCP-plugin/releases)
-2. **Install** the [Nitrado WebServer plugin](https://github.com/nitrado/hytale-plugin-webserver) (required dependency)
+1. **Build** or obtain `MCP-0.3.0.jar` and the Nitrado WebServer JAR for Hytale 0.8.0-pre.7. See [Building from Source](#building-from-source).
+2. **Remove** older copies of these two plugin JARs from `mods/`.
 3. **Place** both JAR files in your server's `mods/` directory
 4. **Start** your server to generate the default configuration
 5. **Configure** your tokens and permissions (see [Configuration](#configuration))
@@ -653,6 +654,40 @@ Sends a chat message to a specific player.
 }
 ```
 
+### Building, waypoints, and NPC tools
+
+These tools were ported from [ChadRM/hytale-MCP-plugin](https://github.com/ChadRM/hytale-MCP-plugin/tree/11fa00bacf007e96011a28721cf6556fb9c25b87). To enable them for an existing installation, copy the corresponding keys from [config.example.json](./config.example.json) into `features.admins` in `mods/MCP/config.json`, then restart the server.
+
+| Permission | Tools |
+|---|---|
+| `getBlock` | `get_block` reads block ID, rotation, and fluid at one position. Existing configs inherit `getWorldInfo` when `getBlock` is omitted. |
+| `breakBlock` | `break_block` and `break_blocks_batch` clear blocks. |
+| `scanRegion` | `scan_region` reads a box of blocks and fluids. `verify_placement` checks expected blocks and optionally their support. `generate_shape` uses Hytale's Builder Tools shapes. `generate_lattice_column`, `generate_staircase`, and `generate_road_corridor` produce custom layouts. Each generator returns coordinates for `set_blocks_batch`. |
+| `replaceBlocksInRegion` | `replace_blocks_in_region` counts matches and optionally replaces them. |
+| `getHeightmap` | `get_heightmap` samples terrain height, surface block, and nearby fluid. |
+| `addWaypoint`, `listWaypoints`, `removeWaypoint` | `add_waypoint`, `list_waypoints`, and `remove_waypoint` manage personal and shared map markers for an online player in the specified world. |
+| `listItems`, `listModels`, `listNpcRoles` | `list_items`, `list_models`, and `list_npc_roles` search the server's asset registries. |
+| `spawnNpc` | `spawn_npc`, `despawn_npc`, `set_npc_path`, and `set_npc_flag` manage NPCs. Assigned paths are used by roles with path-following behavior. |
+| `getNpcPosition` | `get_npc_position` finds the nearest matching NPC. |
+| `npcTrace` | `start_npc_trace` and `stop_npc_trace` record one NPC's position, yaw, and role flags under `mods/MCP/traces`. |
+
+`set_block` and individual entries in `set_blocks_batch` accept an optional `rotation` of `None`, `Ninety`, `OneEighty`, or `TwoSeventy`. The `maxScanVolume`, `maxReplaceVolume`, and `maxHeightmapSamples` settings cap region reads, replacements, and heightmap samples.
+
+Call `generate_shape` with a brush shape, the brush pivot, the in-game Width and Height, and a block ID. Height defaults to Width. Set `thickness` for hollow brushes and `capped` for end caps where the game supports them. The tool schema lists all brush shapes exposed by the server. Pass the resulting `blocks` to `set_blocks_batch` with the target world UUID.
+
+For a sphere or cylinder with radius `r`, set Width to `2 × r + 1`. For a cylinder with base Y `b`, set the pivot Y to `b + floor(height / 2)`. Use `capBottom` and `capTop` to fill individual end layers on a hollow cylinder. When either is supplied, `capped` sets the default for the other end.
+
+```json
+{
+  "shape": "Dome",
+  "origin": {"x": 10, "y": 120, "z": 10},
+  "width": 9,
+  "height": 5,
+  "thickness": 1,
+  "blockType": "Rock_Stone"
+}
+```
+
 ### MCP Protocol Endpoints
 
 The plugin implements standard MCP JSON-RPC 2.0 endpoints:
@@ -844,6 +879,25 @@ A: Yes, the `set_blocks_batch` operation has a configurable maximum (default: 10
 
 **Q: Can players have different permission levels?**
 A: Yes. You can configure separate permission sets for admin tokens and player tokens, giving you fine-grained control.
+
+## Building from Source
+
+Build with Java 25, Maven, your installed Hytale server JAR, and a Nitrado WebServer JAR built for the same pre-release. The Windows launcher installs the server JAR at the path below.
+
+```powershell
+$serverJar = "$env:APPDATA\Hytale\install\pre-release\package\game\latest\Server\HytaleServer.jar"
+$webServerJar = "C:\path\to\nitrado-webserver-1.1.4+0.8.0-pre.7.jar"
+mvn clean package "-Dhytale.server.jar=$serverJar" "-Dnitrado.webserver.jar=$webServerJar"
+```
+
+The MCP build produces `target/MCP-0.3.0.jar`. Install it and the matching Nitrado WebServer JAR in the server's `mods` directory.
+
+To build the matching Nitrado JAR, use [Nitrado WebServer source at 014fa93](https://github.com/nitrado/hytale-plugin-webserver/tree/014fa9387811c47844364ee6f0d8d251329ca5ff). Install the launcher JAR into the local Maven repository, then run the second command from the Nitrado checkout.
+
+```powershell
+mvn install:install-file "-Dfile=$serverJar" "-DgroupId=com.hypixel.hytale" "-DartifactId=Server" "-Dversion=0.8.0-pre.7" "-Dpackaging=jar"
+mvn package "-Drevision=1.1.4" "-Dhytale.server.version=0.8.0-pre.7" "-Dmaven.test.skip=true"
+```
 
 ## Contributing
 
